@@ -1,655 +1,1157 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>arXiv reader | Daily Astrophysics</title>
-
-<meta name="description"
-      content="A daily newspaper-style reader for new astrophysics papers from arXiv.">
-
-<meta property="og:site_name" content="arXiv reader">
+<title>arXiv Daily — Astrophysics Reader</title>
+<meta name="description" content="A daily newspaper-style reader for new astrophysics papers from arXiv.">
+<meta property="og:site_name" content="arXiv Daily">
 <meta property="og:type" content="website">
-<meta property="og:title" content="arXiv reader | Daily Astrophysics">
-<meta property="og:description"
-      content="Your daily edition of astrophysics research from arXiv.">
-
+<meta property="og:title" content="arXiv Daily — Astrophysics Reader">
+<meta property="og:description" content="Your daily edition of astrophysics research from arXiv.">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#00a86b">
+<meta name="theme-color" content="#1a1a2e">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <style>
-* {
+*, *::before, *::after {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 :root {
-    --green: #00a86b;
-    --green-dark: #008957;
-    --green-light: #e9f7f0;
-    --ink: #20252a;
-    --muted: #72777c;
-    --line: #e5e8e7;
-    --background: #f4f6f5;
-    --white: #ffffff;
+    --bg: #fafaf8;
+    --bg-warm: #f5f4f0;
+    --surface: #ffffff;
+    --ink: #1a1a2e;
+    --ink-soft: #3d3d56;
+    --muted: #6b7280;
+    --muted-light: #9ca3af;
+    --line: #e8e6e1;
+    --line-light: #f0eee9;
+    --accent: #c0392b;
+    --accent-dark: #962d22;
+    --accent-light: #fdf2f0;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --green: #059669;
+    --green-light: #ecfdf5;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-mono: 'JetBrains Mono', monospace;
 }
+
+html { scroll-behavior: smooth; }
 
 body {
-    margin: 0;
-    background: var(--background);
+    background: var(--bg);
     color: var(--ink);
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: var(--font-sans);
+    font-size: clamp(14px, 1.5vw, 16px);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
-/* MASTHEAD */
+a { color: inherit; }
 
-.topbar {
-    background: var(--green);
+/* ═══ MASTHEAD ═══ */
+.masthead {
+    background: var(--ink);
     color: white;
-    padding: 0 5%;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.15);
 }
 
-.topbar-inner {
-    max-width: 1500px;
-    margin: auto;
-    min-height: 76px;
+.masthead-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: clamp(12px, 2vw, 20px) clamp(16px, 4vw, 40px);
 }
 
-.brand {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 35px;
-    font-weight: bold;
-    letter-spacing: -1.5px;
-    color: white;
-    text-decoration: none;
-}
-
-.brand span {
-    font-weight: normal;
-}
-
-.top-nav {
+.masthead-brand {
     display: flex;
-    gap: 25px;
-    align-items: center;
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    align-items: baseline;
+    gap: 8px;
 }
 
-.top-nav a {
+.masthead-brand h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 900;
+    letter-spacing: -0.5px;
     color: white;
+}
+
+.masthead-brand h1 span {
+    font-weight: 400;
+    opacity: 0.7;
+}
+
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.85); }
+}
+
+.masthead-date {
+    font-family: var(--font-mono);
+    font-size: clamp(10px, 1.2vw, 12px);
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.5px;
+}
+
+.masthead-nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 24px);
+}
+
+.masthead-nav a {
+    color: rgba(255,255,255,0.7);
     text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: color 0.2s;
 }
 
-.top-nav a:hover {
-    text-decoration: underline;
-}
+.masthead-nav a:hover { color: white; }
 
-/* EDITION HEADER */
-
-.edition {
-    background: white;
+/* ═══ EDITION BAR ═══ */
+.edition-bar {
+    background: var(--surface);
     border-bottom: 1px solid var(--line);
 }
 
-.edition-inner {
-    max-width: 1500px;
-    margin: auto;
-    padding: 25px 5% 22px;
+.edition-bar-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: clamp(16px, 3vw, 28px) clamp(16px, 4vw, 40px);
 }
 
-.breadcrumb {
-    font-size: 11px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 1.3px;
-    margin-bottom: 12px;
-}
-
-.edition-title {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 30px;
-    font-weight: normal;
-    margin: 0 0 8px;
-}
-
-.edition-description {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.6;
-    margin: 0;
-}
-
-.edition-details {
+.edition-header {
     display: flex;
-    gap: 25px;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
     flex-wrap: wrap;
-    margin-top: 18px;
-    padding-top: 13px;
-    border-top: 1px solid var(--line);
-    font-size: 12px;
-    color: #626a66;
+    margin-bottom: 20px;
 }
 
-.edition-details strong {
-    color: var(--ink);
+.edition-info h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 4vw, 42px);
     font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+    letter-spacing: -0.5px;
 }
 
-/* CATEGORY CONTROLS */
-
-.controls {
-    max-width: 1500px;
-    margin: auto;
-    padding: 22px 5% 10px;
-}
-
-.control-heading {
-    font-size: 11px;
-    font-weight: bold;
+.edition-info .subtitle {
+    font-size: clamp(13px, 1.5vw, 15px);
     color: var(--muted);
-    letter-spacing: 1.2px;
+    margin-top: 6px;
+    line-height: 1.5;
+}
+
+.edition-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.meta-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-warm);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-soft);
+}
+
+.meta-chip .label {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.meta-chip .value {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+/* ═══ CONTROLS ═══ */
+.controls-section {
+    border-top: 1px solid var(--line-light);
+    padding-top: 18px;
+}
+
+.controls-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
     margin-bottom: 10px;
 }
 
-.category-buttons {
+.category-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: 7px;
+    gap: 6px;
+    margin-bottom: 16px;
 }
 
-.category-buttons button {
-    background: white;
-    color: #424a46;
-    border: 1px solid #dce3df;
-    border-radius: 4px;
-    padding: 9px 13px;
+.category-pills button {
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 7px 16px;
+    font-family: var(--font-sans);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
+    color: var(--ink-soft);
     cursor: pointer;
-    transition: 0.15s ease;
+    transition: all 0.2s ease;
+    white-space: nowrap;
 }
 
-.category-buttons button:hover {
-    border-color: var(--green);
-    color: var(--green-dark);
+.category-pills button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
 }
 
-.category-buttons button.active {
-    background: var(--green);
-    border-color: var(--green);
+.category-pills button.active {
+    background: var(--ink);
+    border-color: var(--ink);
     color: white;
 }
 
-.date-controls {
+.date-row {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
     flex-wrap: wrap;
-    margin-top: 18px;
 }
 
-input[type="date"] {
-    background: white;
-    border: 1px solid #dce3df;
-    border-radius: 4px;
-    padding: 9px 12px;
+.date-row input[type="date"] {
+    font-family: var(--font-mono);
     font-size: 13px;
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--ink);
+    transition: border-color 0.2s;
+}
+
+.date-row input[type="date"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.1);
+}
+
+.fetch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    padding: 10px 20px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.fetch-btn:hover {
+    background: var(--accent-dark);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.fetch-btn:active { transform: translateY(0); }
+
+.fetch-btn.loading {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+/* ═══ STATUS BAR ═══ */
+.api-status {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 40px);
+}
+
+.status-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-top: 16px;
+    font-size: 13px;
+    transition: all 0.3s;
+}
+
+.status-bar.loading { border-color: var(--blue); background: var(--blue-light); }
+.status-bar.success { border-color: var(--green); background: var(--green-light); }
+.status-bar.error { border-color: var(--accent); background: var(--accent-light); }
+
+.status-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+}
+
+.status-bar.loading .status-icon { background: var(--blue); color: white; animation: spin 1s linear infinite; }
+.status-bar.success .status-icon { background: var(--green); color: white; }
+.status-bar.error .status-icon { background: var(--accent); color: white; }
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.status-text { color: var(--ink-soft); flex: 1; }
+.status-text strong { color: var(--ink); }
+
+.api-url {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    word-break: break-all;
+    margin-top: 4px;
+}
+
+/* ═══ NEWSPAPER CONTENT ═══ */
+.newspaper {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: clamp(20px, 4vw, 40px) clamp(16px, 4vw, 40px);
+}
+
+/* Lead Article */
+.lead-article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(24px, 4vw, 40px);
+    margin-bottom: 32px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+.lead-article::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+}
+
+.lead-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+}
+
+.lead-label::before { content: '★'; font-size: 12px; }
+
+.lead-article h3 {
+    font-family: var(--font-serif);
+    font-size: clamp(22px, 3.5vw, 36px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 12px;
+    letter-spacing: -0.3px;
+}
+
+.lead-article h3 a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.lead-article h3 a:hover { color: var(--accent); }
+
+.lead-authors {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    font-style: italic;
+}
+
+.lead-abstract {
+    font-size: clamp(14px, 1.6vw, 16px);
+    line-height: 1.75;
+    color: var(--ink-soft);
+    column-count: 2;
+    column-gap: 30px;
+    column-rule: 1px solid var(--line-light);
+}
+
+.lead-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line-light);
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+}
+
+/* Section Divider */
+.section-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 32px 0 20px;
+}
+
+.section-divider h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(18px, 2.5vw, 24px);
+    font-weight: 700;
+    white-space: nowrap;
     color: var(--ink);
 }
 
-#refresh {
-    background: var(--ink);
-    color: white;
-    border: none;
-    border-radius: 4px;
-    padding: 10px 16px;
-    font-size: 12px;
-    font-weight: bold;
-    cursor: pointer;
+.section-divider::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, var(--ink), transparent);
 }
 
-#refresh:hover {
-    background: var(--green-dark);
+/* Paper Grid */
+.paper-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+    gap: 20px;
 }
 
-/* STATUS */
-
-.status-area {
-    max-width: 1500px;
-    margin: auto;
-    padding: 10px 5% 15px;
+.paper-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: clamp(18px, 2.5vw, 24px);
+    display: flex;
+    flex-direction: column;
+    transition: all 0.25s ease;
+    position: relative;
 }
 
-#status {
+.paper-card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.paper-card .card-category {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+}
+
+.paper-card h3 {
+    font-family: var(--font-serif);
+    font-size: clamp(15px, 1.8vw, 18px);
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 10px;
+    color: var(--ink);
+}
+
+.paper-card h3 a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.paper-card h3 a:hover { color: var(--accent); }
+
+.paper-card .card-authors {
     font-size: 12px;
     color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
-/* PAPER GRID */
-
-.main-content {
-    max-width: 1500px;
-    margin: auto;
-    padding: 0 5% 50px;
+.paper-card .card-abstract {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
-.section-heading {
+.paper-card .card-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 2px solid var(--green);
-    padding-bottom: 10px;
-    margin-bottom: 18px;
-}
-
-.section-heading h2 {
-    font-size: 15px;
-    font-weight: 700;
-    margin: 0;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-}
-
-.section-heading span {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-light);
     font-size: 11px;
+    font-family: var(--font-mono);
     color: var(--muted);
 }
 
-#papers {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    align-items: stretch;
+.paper-card .card-meta a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    transition: opacity 0.2s;
 }
 
-.paper {
-    background: var(--white);
-    border: 1px solid #e8ece9;
-    border-top: 3px solid var(--green);
-    border-radius: 5px;
-    padding: 20px;
-    box-shadow: 0 2px 7px rgba(25, 45, 35, 0.045);
+.paper-card .card-meta a:hover { opacity: 0.7; }
+
+/* ═══ DAILY LISTINGS ═══ */
+.daily-listings {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 3vw, 28px);
+    margin-bottom: 32px;
+}
+
+.listings-header {
     display: flex;
-    flex-direction: column;
-    min-width: 0;
-    transition: box-shadow 0.2s ease;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
 }
 
-.paper:hover {
-    box-shadow: 0 5px 15px rgba(25, 45, 35, 0.09);
-}
-
-.paper h2 {
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
-    line-height: 1.45;
+.listings-header h3 {
+    font-family: var(--font-serif);
+    font-size: 18px;
     font-weight: 700;
-    margin: 0 0 12px;
 }
 
-.paper h2 a {
-    color: #20252a;
+.listings-count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--bg-warm);
+    padding: 4px 10px;
+    border-radius: 12px;
+    color: var(--muted);
+}
+
+.listings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+}
+
+.listing-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg);
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+    transition: background 0.2s;
+}
+
+.listing-item:hover { background: var(--bg-warm); }
+
+.listing-item .listing-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted-light);
+    flex-shrink: 0;
+    min-width: 20px;
+}
+
+.listing-item .listing-title {
+    color: var(--ink-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.listing-item a {
+    color: inherit;
     text-decoration: none;
 }
 
-.paper h2 a:hover {
-    color: var(--green-dark);
+.listing-item a:hover { color: var(--accent); }
+
+.category-breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-light);
 }
 
-.authors {
-    font-size: 12px;
-    line-height: 1.55;
-    color: #777f7a;
-    margin-bottom: 13px;
-}
-
-.abstract {
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 13px;
-    line-height: 1.65;
-    color: #424a46;
-    text-align: left;
-    flex-grow: 1;
-}
-
-.paper-meta {
+.breakdown-chip {
     font-size: 11px;
-    color: #8a918d;
-    border-top: 1px solid #edf0ee;
-    padding-top: 11px;
-    margin-top: 15px;
+    font-weight: 500;
+    padding: 4px 10px;
+    background: var(--bg-warm);
+    border-radius: 12px;
+    color: var(--ink-soft);
 }
 
-/* FOOTER */
+.breakdown-chip strong {
+    font-weight: 700;
+    color: var(--ink);
+}
 
-footer {
-    background: white;
-    border-top: 1px solid var(--line);
-    padding: 20px 5%;
+/* ═══ EMPTY / LOADING ═══ */
+.empty-state {
     text-align: center;
-    color: #858b87;
-    font-size: 11px;
-    line-height: 1.6;
+    padding: 60px 20px;
+    color: var(--muted);
 }
 
-footer strong {
-    color: var(--green-dark);
+.empty-state .empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
 }
 
-/* RESPONSIVE */
-
-@media (max-width: 1050px) {
-    #papers {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+.empty-state h3 {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    color: var(--ink);
+    margin-bottom: 8px;
 }
 
-@media (max-width: 650px) {
-    .topbar-inner {
-        min-height: 65px;
-    }
+.empty-state p {
+    font-size: 14px;
+    max-width: 400px;
+    margin: 0 auto;
+}
 
-    .brand {
-        font-size: 28px;
-    }
+/* Skeleton */
+.skeleton {
+    background: linear-gradient(90deg, var(--line-light) 25%, var(--bg-warm) 50%, var(--line-light) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+}
 
-    .top-nav {
-        gap: 10px;
-        font-size: 10px;
-    }
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
 
-    .edition-title {
-        font-size: 25px;
-    }
+.skeleton-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+}
 
-    #papers {
-        grid-template-columns: 1fr;
-    }
+.skeleton-card .sk-line {
+    height: 12px;
+    margin-bottom: 10px;
+}
 
-    .edition-inner,
-    .controls,
-    .status-area,
-    .main-content {
-        padding-left: 16px;
-        padding-right: 16px;
-    }
+.skeleton-card .sk-line.title {
+    height: 18px;
+    width: 85%;
+    margin-bottom: 14px;
+}
 
-    .topbar {
-        padding: 0 16px;
-    }
+.skeleton-card .sk-line.authors {
+    width: 60%;
+    height: 10px;
+}
+
+.skeleton-card .sk-line.abstract {
+    width: 100%;
+    height: 10px;
+}
+
+.skeleton-card .sk-line.abstract.short {
+    width: 75%;
+}
+
+/* ═══ FOOTER ═══ */
+.site-footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.6);
+    padding: 30px clamp(16px, 4vw, 40px);
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 40px;
+}
+
+.site-footer a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+}
+
+.site-footer a:hover { color: white; }
+.site-footer strong { color: white; font-weight: 600; }
+
+/* ═══ SCROLL TO TOP ═══ */
+.scroll-top {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 44px;
+    height: 44px;
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    box-shadow: var(--shadow-lg);
+    z-index: 50;
+}
+
+.scroll-top.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.scroll-top:hover { background: var(--accent); }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 768px) {
+    .lead-abstract { column-count: 1; }
+    .edition-header { flex-direction: column; }
+    .masthead-nav { display: none; }
+    .listings-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+    .paper-grid { grid-template-columns: 1fr; }
+    .category-pills { gap: 4px; }
+    .category-pills button { padding: 6px 12px; font-size: 11px; }
 }
 </style>
 </head>
 
 <body>
 
-<!-- PUBLICATION MASTHEAD -->
-
-<div class="topbar">
-    <div class="topbar-inner">
-
-        <a class="brand" href="#">
-            arXiv <span>reader</span>
-        </a>
-
-        <nav class="top-nav">
-            <a href="#papers">Latest papers</a>
-            <a href="https://arxiv.org/" target="_blank" rel="noopener">
-                arXiv
-            </a>
+<!-- MASTHEAD -->
+<header class="masthead">
+    <div class="masthead-inner">
+        <div class="masthead-brand">
+            <h1>arXiv <span>Daily</span></h1>
+            <span class="pulse-dot"></span>
+        </div>
+        <div class="masthead-date" id="masthead-date"></div>
+        <nav class="masthead-nav">
+            <a href="#papers">Papers</a>
+            <a href="#listings">Index</a>
+            <a href="https://arxiv.org/" target="_blank" rel="noopener">arXiv.org ↗</a>
         </nav>
-
     </div>
-</div>
+</header>
 
-<!-- EDITION INFORMATION -->
-
-<section class="edition">
-    <div class="edition-inner">
-
-        <div class="breadcrumb">
-            Home / Research / Astrophysics
+<!-- EDITION BAR -->
+<section class="edition-bar">
+    <div class="edition-bar-inner">
+        <div class="edition-header">
+            <div class="edition-info">
+                <h2 id="edition-title">Daily Astrophysics</h2>
+                <p class="subtitle">Your daily edition of astrophysics research from the arXiv preprint repository</p>
+            </div>
+            <div class="edition-meta">
+                <div class="meta-chip">
+                    <span class="label">Edition</span>
+                    <span class="value" id="edition-date">—</span>
+                </div>
+                <div class="meta-chip">
+                    <span class="label">Section</span>
+                    <span class="value" id="edition-category">All</span>
+                </div>
+                <div class="meta-chip">
+                    <span class="label">Papers</span>
+                    <span class="value" id="edition-count">—</span>
+                </div>
+            </div>
         </div>
 
-        <h1 class="edition-title" id="edition-title">
-            Daily Astrophysics
-        </h1>
-
-        <p class="edition-description" id="edition-description">
-            A daily reading edition of the latest astrophysics research
-            from the arXiv preprint repository.
-        </p>
-
-        <div class="edition-details">
-
-            <span>
-                <strong>Edition:</strong>
-                <span id="edition-date">Loading...</span>
-            </span>
-
-            <span>
-                <strong>Category:</strong>
-                <span id="edition-category">All Astrophysics</span>
-            </span>
-
-            <span>
-                <strong>Papers:</strong>
-                <span id="edition-count">—</span>
-            </span>
-
+        <div class="controls-section">
+            <div class="controls-label">Browse by Section</div>
+            <div class="category-pills" id="categories">
+                <button class="active" data-category="all">All Astrophysics</button>
+                <button data-category="astro-ph.CO">Cosmology</button>
+                <button data-category="astro-ph.EP">Earth &amp; Planetary</button>
+                <button data-category="astro-ph.GA">Galaxies</button>
+                <button data-category="astro-ph.HE">High Energy</button>
+                <button data-category="astro-ph.IM">Instrumentation</button>
+                <button data-category="astro-ph.SR">Solar &amp; Stellar</button>
+            </div>
+            <div class="date-row">
+                <input type="date" id="date">
+                <button class="fetch-btn" id="refresh">
+                    <span>↻</span> Fetch Edition
+                </button>
+            </div>
         </div>
-
     </div>
 </section>
 
-<!-- FILTERS -->
-
-<section class="controls">
-
-    <div class="control-heading">BROWSE ASTROPHYSICS</div>
-
-    <div class="category-buttons" id="categories">
-
-        <button class="active" data-category="all">
-            All Astrophysics
-        </button>
-
-        <button data-category="astro-ph.CO">
-            Cosmology
-        </button>
-
-        <button data-category="astro-ph.EP">
-            Earth & Planetary
-        </button>
-
-        <button data-category="astro-ph.GA">
-            Galaxies
-        </button>
-
-        <button data-category="astro-ph.HE">
-            High Energy
-        </button>
-
-        <button data-category="astro-ph.IM">
-            Instrumentation
-        </button>
-
-        <button data-category="astro-ph.SR">
-            Solar & Stellar
-        </button>
-
+<!-- API STATUS -->
+<div class="api-status">
+    <div class="status-bar" id="status-bar">
+        <div class="status-icon" id="status-icon">◌</div>
+        <div>
+            <div class="status-text" id="status-text">Ready to fetch papers from arXiv</div>
+            <div class="api-url" id="api-url"></div>
+        </div>
     </div>
-
-    <div class="date-controls">
-
-        <input type="date" id="date">
-
-        <button id="refresh">↻ Refresh edition</button>
-
-    </div>
-
-</section>
-
-<!-- STATUS -->
-
-<div class="status-area">
-    <div id="status">Loading papers...</div>
 </div>
 
-<!-- PAPERS -->
+<!-- NEWSPAPER CONTENT -->
+<main class="newspaper" id="papers"></main>
 
-<main class="main-content">
-
-    <div class="section-heading">
-        <h2 id="papers-heading">Latest papers</h2>
-        <span>arXiv submissions</span>
+<!-- DAILY LISTINGS -->
+<section class="newspaper" id="listings" style="padding-top:0">
+    <div class="daily-listings">
+        <div class="listings-header">
+            <h3>Today's Index</h3>
+            <span class="listings-count" id="listings-count">0 papers</span>
+        </div>
+        <div class="listings-grid" id="listings-grid"></div>
+        <div class="category-breakdown" id="category-breakdown"></div>
     </div>
+</section>
 
-    <div id="papers"></div>
-
-</main>
-
-<footer>
-    <strong>arXiv reader</strong> · An independent reading interface
-    for astrophysics research.<br>
-    Paper titles, authors and abstracts are sourced from
-    <a href="https://arxiv.org/" target="_blank" rel="noopener">
-        arXiv
-    </a>.
+<!-- FOOTER -->
+<footer class="site-footer">
+    <strong>arXiv Daily</strong> — An independent reading interface for astrophysics research.<br>
+    Paper data sourced from <a href="https://arxiv.org/" target="_blank" rel="noopener">arXiv.org</a>.
+    Built for researchers who love a good read.
 </footer>
 
-<script>
+<!-- SCROLL TO TOP -->
+<button class="scroll-top" id="scrollTop" title="Back to top">↑</button>
 
-const categories = [
-    "astro-ph.CO",
-    "astro-ph.EP",
-    "astro-ph.GA",
-    "astro-ph.HE",
-    "astro-ph.IM",
-    "astro-ph.SR"
+<script>
+// ═══════════════════════════════════════
+// CONFIGURATION
+// ═══════════════════════════════════════
+
+const CATEGORIES = [
+    "astro-ph.CO", "astro-ph.EP", "astro-ph.GA",
+    "astro-ph.HE", "astro-ph.IM", "astro-ph.SR"
 ];
 
-const categoryNames = {
+const CATEGORY_NAMES = {
     "all": "All Astrophysics",
-    "astro-ph.CO": "Cosmology and Nongalactic Astrophysics",
-    "astro-ph.EP": "Earth and Planetary Astrophysics",
+    "astro-ph.CO": "Cosmology & Nongalactic Astrophysics",
+    "astro-ph.EP": "Earth & Planetary Astrophysics",
     "astro-ph.GA": "Astrophysics of Galaxies",
     "astro-ph.HE": "High Energy Astrophysical Phenomena",
-    "astro-ph.IM": "Instrumentation and Methods for Astrophysics",
-    "astro-ph.SR": "Solar and Stellar Astrophysics"
+    "astro-ph.IM": "Instrumentation & Methods",
+    "astro-ph.SR": "Solar & Stellar Astrophysics"
+};
+
+const CATEGORY_SHORT = {
+    "astro-ph.CO": "Cosmology",
+    "astro-ph.EP": "Planetary",
+    "astro-ph.GA": "Galaxies",
+    "astro-ph.HE": "High Energy",
+    "astro-ph.IM": "Instrumentation",
+    "astro-ph.SR": "Solar & Stellar"
 };
 
 let selectedCategory = "all";
+let allPapers = [];
+
+// ═══════════════════════════════════════
+// DOM REFERENCES
+// ═══════════════════════════════════════
 
 const dateInput = document.getElementById("date");
 const paperContainer = document.getElementById("papers");
-const statusBox = document.getElementById("status");
+const statusBar = document.getElementById("status-bar");
+const statusIcon = document.getElementById("status-icon");
+const statusText = document.getElementById("status-text");
+const apiUrlEl = document.getElementById("api-url");
+const listingsGrid = document.getElementById("listings-grid");
+const listingsCount = document.getElementById("listings-count");
+const categoryBreakdown = document.getElementById("category-breakdown");
 
-// Local calendar date
+// ═══════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════
+
 function getLocalDate() {
     const now = new Date();
-
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
 }
 
-// Format date for publication header
-function formatDate(date) {
-    return new Date(date + "T12:00:00").toLocaleDateString(
-        "en-GB",
-        {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        }
-    );
+function formatDate(dateStr) {
+    return new Date(dateStr + "T12:00:00").toLocaleDateString("en-GB", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+    });
 }
 
-// Update the publication identity and metadata
+function formatDateShort(dateStr) {
+    return new Date(dateStr + "T12:00:00").toLocaleDateString("en-GB", {
+        day: "numeric", month: "short", year: "numeric"
+    });
+}
+
+function getCategoryLabel(cats) {
+    if (!cats || cats.length === 0) return "astro-ph";
+    const astroCat = cats.find(c => c.startsWith("astro-ph")) || cats[0];
+    return CATEGORY_SHORT[astroCat] || astroCat;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function setStatus(type, text, url) {
+    statusBar.className = `status-bar ${type}`;
+    statusText.innerHTML = text;
+    apiUrlEl.textContent = url || "";
+
+    if (type === "loading") statusIcon.textContent = "◌";
+    else if (type === "success") statusIcon.textContent = "✓";
+    else if (type === "error") statusIcon.textContent = "✕";
+}
+
+// ═══════════════════════════════════════
+// UPDATE HEADER
+// ═══════════════════════════════════════
+
 function updateHeader(date, count) {
-
-    const category = categoryNames[selectedCategory];
-
+    const category = CATEGORY_NAMES[selectedCategory];
     const formattedDate = formatDate(date);
+    const shortDate = formatDateShort(date);
 
-    document.getElementById("edition-date").textContent =
-        formattedDate;
-
+    document.getElementById("edition-date").textContent = shortDate;
     document.getElementById("edition-category").textContent =
-        category;
-
-    document.getElementById("edition-count").textContent =
-        count;
+        selectedCategory === "all" ? "All" : CATEGORY_SHORT[selectedCategory] || selectedCategory;
+    document.getElementById("edition-count").textContent = count;
+    document.getElementById("masthead-date").textContent = formattedDate.toUpperCase();
 
     document.getElementById("edition-title").textContent =
-        selectedCategory === "all"
-            ? "Daily Astrophysics"
-            : category;
+        selectedCategory === "all" ? "Daily Astrophysics" : category;
 
-    document.getElementById("papers-heading").textContent =
-        selectedCategory === "all"
-            ? "Latest astrophysics papers"
-            : category;
-
-    document.title =
-        `${category} | ${formattedDate} | arXiv reader`;
-
-    document.querySelector('meta[name="description"]').content =
-        `${formattedDate}: ${count} matching papers in ${category}, ` +
-        `from the arXiv astrophysics archive.`;
-
-    document.querySelector('meta[property="og:title"]').content =
-        document.title;
-
-    document.querySelector('meta[property="og:description"]').content =
-        `${formattedDate}: ${count} papers in ${category}.`;
-
-    const schema = document.getElementById("website-schema");
-    if (schema) {
-        schema.textContent = JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebPage",
-            "name": document.title,
-            "description": document.querySelector(
-                'meta[name="description"]'
-            ).content,
-            "dateModified": date
-        });
-    }
+    document.title = `${category} — ${shortDate} — arXiv Daily`;
 }
 
-// Fetch arXiv
-async function loadPapers() {
+// ═══════════════════════════════════════
+// RENDER SKELETON
+// ═══════════════════════════════════════
 
-    const date = dateInput.value;
+function renderSkeletons() {
+    let html = '<div class="paper-grid">';
+    for (let i = 0; i < 6; i++) {
+        html += `
+        <div class="skeleton-card">
+            <div class="skeleton sk-line" style="width:40%;height:10px;margin-bottom:14px"></div>
+            <div class="skeleton sk-line title"></div>
+            <div class="skeleton sk-line authors" style="margin-bottom:14px"></div>
+            <div class="skeleton sk-line abstract"></div>
+            <div class="skeleton sk-line abstract"></div>
+            <div class="skeleton sk-line abstract short"></div>
+        </div>`;
+    }
+    html += '</div>';
+    paperContainer.innerHTML = html;
+}
 
-    if (!date) {
-        statusBox.textContent = "Please select a date.";
+// ═══════════════════════════════════════
+// RENDER PAPERS
+// ═══════════════════════════════════════
+
+function renderPapers(papers) {
+    if (papers.length === 0) {
+        paperContainer.innerHTML = `
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No papers found</h3>
+            <p>No submissions match this date and category. arXiv typically announces new papers Monday–Friday.</p>
+        </div>`;
         return;
     }
 
-    const compactDate = date.replaceAll("-", "");
+    const lead = papers[0];
+    const leadCategory = getCategoryLabel(lead.categories);
 
-    const dateQuery =
-        `submittedDate:[${compactDate}0000 TO ${compactDate}2359]`;
+    let html = `
+    <article class="lead-article">
+        <div class="lead-label">Lead Paper</div>
+        <h3><a href="https://arxiv.org/abs/${lead.id}" target="_blank" rel="noopener">${escapeHtml(lead.title)}</a></h3>
+        <div class="lead-authors">${escapeHtml(lead.authors.join(", "))}</div>
+        <div class="lead-abstract">${escapeHtml(lead.abstract)}</div>
+        <div class="lead-meta">
+            <span>arXiv:${lead.id}</span>
+            <span>•</span>
+            <span>${lead.published}</span>
+            <span>•</span>
+            <span>${leadCategory}</span>
+        </div>
+    </article>
+
+    <div class="section-divider">
+        <h2>More Papers</h2>
+    </div>
+
+    <div class="paper-grid">`;
+
+    for (let i = 1; i < papers.length; i++) {
+        const p = papers[i];
+        const cat = getCategoryLabel(p.categories);
+        html += `
+        <article class="paper-card">
+            <div class="card-category">${cat}</div>
+            <h3><a href="https://arxiv.org/abs/${p.id}" target="_blank" rel="noopener">${escapeHtml(p.title)}</a></h3>
+            <div class="card-authors">${escapeHtml(p.authors.join(", "))}</div>
+            <div class="card-abstract">${escapeHtml(p.abstract)}</div>
+            <div class="card-meta">
+                <span>arXiv:${p.id}</span>
+                <a href="https://arxiv.org/pdf/${p.id}" target="_blank" rel="noopener">PDF ↗</a>
+            </div>
+        </article>`;
+    }
+
+    html += '</div>';
+    paperContainer.innerHTML = html;
+}
+
+// ═══════════════════════════════════════
+// RENDER DAILY LISTINGS
+// ═══════════════════════════════════════
+
+function renderListings(papers) {
+    listingsCount.textContent = `${papers.length} paper${papers.length !== 1 ? 's' : ''}`;
+
+    if (papers.length === 0) {
+        listingsGrid.innerHTML = '<p style="color:var(--muted);font-size:13px;padding:10px;">No papers to list.</p>';
+        categoryBreakdown.innerHTML = '';
+        return;
+    }
+
+    let listHtml = '';
+    papers.forEach((p, i) => {
+        listHtml += `
+        <div class="listing-item">
+            <span class="listing-num">${String(i + 1).padStart(2, '0')}</span>
+            <span class="listing-title">
+                <a href="https://arxiv.org/abs/${p.id}" target="_blank" rel="noopener">${escapeHtml(p.title)}</a>
+            </span>
+        </div>`;
+    });
+    listingsGrid.innerHTML = listHtml;
+
+    const counts = {};
+    papers.forEach(p => {
+        const cat = getCategoryLabel(p.categories);
+        counts[cat] = (counts[cat] || 0) + 1;
+    });
+
+    let breakdownHtml = '';
+    Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .forEach(([cat, count]) => {
+            breakdownHtml += `<span class="breakdown-chip"><strong>${count}</strong> ${cat}</span>`;
+        });
+    categoryBreakdown.innerHTML = breakdownHtml;
+}
+
+// ═══════════════════════════════════════
+// FETCH PAPERS FROM ARXIV
+// ═══════════════════════════════════════
+
+async function loadPapers() {
+    const date = dateInput.value;
+    if (!date) {
+        setStatus("error", "<strong>No date selected.</strong> Please choose a date.");
+        return;
+    }
+
+    const compactDate = date.split("-").join("");
+    const dateQuery = `submittedDate:[${compactDate}0000 TO ${compactDate}2359]`;
 
     let categoryQuery;
-
     if (selectedCategory === "all") {
-        categoryQuery = "(" +
-            categories.map(c => `cat:${c}`).join(" OR ") +
-            ")";
+        categoryQuery = "(" + CATEGORIES.map(c => `cat:${c}`).join(" OR ") + ")";
     } else {
         categoryQuery = `cat:${selectedCategory}`;
     }
@@ -664,170 +1166,127 @@ async function loadPapers() {
         sortOrder: "descending"
     });
 
-    const apiURL =
-        `https://export.arxiv.org/api/query?${params.toString()}`;
+    const apiURL = `https://export.arxiv.org/api/query?${params.toString()}`;
+    const proxyURL = `https://proxy.cors.dev/${apiURL}`;
 
-    const proxyURL =
-        `https://proxy.cors.dev/${apiURL}`;
+    setStatus("loading",
+        `<strong>Fetching edition...</strong> Querying arXiv API for ${formatDateShort(date)} submissions`,
+        apiURL
+    );
 
-    paperContainer.innerHTML = "";
-    statusBox.textContent = "Fetching the edition from arXiv...";
+    const fetchBtn = document.getElementById("refresh");
+    fetchBtn.classList.add("loading");
+    fetchBtn.innerHTML = '<span>◌</span> Fetching...';
 
-    document.getElementById("edition-count").textContent = "Loading...";
+    renderSkeletons();
 
     try {
+        const response = await fetch(proxyURL, { credentials: "omit" });
 
-        const response = await fetch(proxyURL, {
-            credentials: "omit"
-        });
-
-        if (!response.ok) {
-            throw new Error(`Request failed: ${response.status}`);
-        }
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const xmlText = await response.text();
-
-        const xml = new DOMParser().parseFromString(
-            xmlText, "application/xml"
-        );
+        const xml = new DOMParser().parseFromString(xmlText, "application/xml");
 
         if (xml.querySelector("parsererror")) {
-            throw new Error("Invalid XML response.");
+            throw new Error("Invalid XML response from arXiv");
         }
 
-        const entries = [
-            ...xml.getElementsByTagName("entry")
-        ];
+        const entries = [...xml.getElementsByTagName("entry")];
 
         if (entries.length === 0) {
-
-            statusBox.textContent =
-                date === getLocalDate()
-                ? "Today's submissions are not available yet. Try refreshing after the arXiv announcement."
-                : "No papers found for this date and category.";
-
-            document.getElementById("edition-count").textContent = "0";
+            allPapers = [];
+            renderPapers([]);
+            renderListings([]);
             updateHeader(date, 0);
 
+            const msg = date === getLocalDate()
+                ? "<strong>No papers yet today.</strong> arXiv announces new submissions Mon–Fri. Try again later or select a previous date."
+                : "<strong>No papers found</strong> for this date and category combination.";
+
+            setStatus("error", msg, apiURL);
+            fetchBtn.classList.remove("loading");
+            fetchBtn.innerHTML = '<span>↻</span> Fetch Edition';
             return;
         }
 
-        entries.forEach(entry => {
-
+        allPapers = entries.map(entry => {
             const getText = tag =>
-                entry.getElementsByTagName(tag)[0]
-                    ?.textContent.trim() || "";
+                entry.getElementsByTagName(tag)[0]?.textContent.trim() || "";
 
-            const title = getText("title")
-                .replace(/\s+/g, " ");
-
-            const abstract = getText("summary")
-                .replace(/\s+/g, " ");
-
-            const published = getText("published")
-                .slice(0, 10);
-
+            const title = getText("title").replace(/\s+/g, " ");
+            const abstract = getText("summary").replace(/\s+/g, " ");
+            const published = getText("published").slice(0, 10);
             const id = getText("id")
                 .replace("http://arxiv.org/abs/", "")
                 .replace("https://arxiv.org/abs/", "");
 
-            const authors = [
-                ...entry.getElementsByTagName("author")
-            ].map(author =>
-                author.getElementsByTagName("name")[0]
-                    ?.textContent.trim()
-            ).filter(Boolean);
+            const authors = [...entry.getElementsByTagName("author")]
+                .map(a => a.getElementsByTagName("name")[0]?.textContent.trim())
+                .filter(Boolean);
 
-            const paper = document.createElement("article");
-            paper.className = "paper";
+            const categories = [...entry.getElementsByTagName("category")]
+                .map(c => c.getAttribute("term"))
+                .filter(Boolean);
 
-            const heading = document.createElement("h2");
-            const link = document.createElement("a");
-
-            link.href = `https://arxiv.org/abs/${id}`;
-            link.target = "_blank";
-            link.rel = "noopener";
-            link.textContent = title;
-
-            heading.appendChild(link);
-
-            const authorLine = document.createElement("div");
-            authorLine.className = "authors";
-            authorLine.textContent = authors.join(", ");
-
-            const abstractLine = document.createElement("div");
-            abstractLine.className = "abstract";
-            abstractLine.textContent = abstract;
-
-            const meta = document.createElement("div");
-            meta.className = "paper-meta";
-            meta.textContent = `arXiv:${id} | ${published}`;
-
-            paper.append(
-                heading,
-                authorLine,
-                abstractLine,
-                meta
-            );
-
-            paperContainer.appendChild(paper);
+            return { title, abstract, published, id, authors, categories };
         });
 
-        updateHeader(date, entries.length);
+        renderPapers(allPapers);
+        renderListings(allPapers);
+        updateHeader(date, allPapers.length);
 
-        statusBox.textContent =
-            `${entries.length} papers retrieved successfully.`;
+        setStatus("success",
+            `<strong>Edition loaded.</strong> ${allPapers.length} paper${allPapers.length !== 1 ? 's' : ''} from ${formatDateShort(date)} in ${CATEGORY_NAMES[selectedCategory]}`,
+            apiURL
+        );
 
     } catch (error) {
-
-        console.error(error);
-
-        statusBox.textContent =
-            "Unable to fetch papers. Check your connection or try again later.";
-
-        document.getElementById("edition-count").textContent = "—";
+        console.error("Fetch error:", error);
+        allPapers = [];
+        renderPapers([]);
+        renderListings([]);
+        setStatus("error",
+            `<strong>Fetch failed.</strong> ${error.message}. Check your connection or try again.`,
+            apiURL
+        );
     }
+
+    fetchBtn.classList.remove("loading");
+    fetchBtn.innerHTML = '<span>↻</span> Fetch Edition';
 }
 
-// Category selection
-document.querySelectorAll("#categories button")
-    .forEach(button => {
+// ═══════════════════════════════════════
+// EVENT LISTENERS
+// ═══════════════════════════════════════
 
-        button.addEventListener("click", () => {
-
-            document.querySelectorAll("#categories button")
-                .forEach(b => b.classList.remove("active"));
-
-            button.classList.add("active");
-
-            selectedCategory = button.dataset.category;
-
-            loadPapers();
-        });
+document.querySelectorAll("#categories button").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll("#categories button").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        selectedCategory = button.dataset.category;
+        loadPapers();
     });
+});
 
-// Date selection
 dateInput.addEventListener("change", loadPapers);
+document.getElementById("refresh").addEventListener("click", loadPapers);
 
-// Refresh
-document.getElementById("refresh")
-    .addEventListener("click", loadPapers);
+const scrollTopBtn = document.getElementById("scrollTop");
+window.addEventListener("scroll", () => {
+    scrollTopBtn.classList.toggle("visible", window.scrollY > 400);
+});
+scrollTopBtn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+});
 
-// Initial date
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+
 dateInput.value = getLocalDate();
-
-// Initial edition
+document.getElementById("masthead-date").textContent = formatDate(getLocalDate()).toUpperCase();
 loadPapers();
-
-</script>
-
-<script type="application/ld+json" id="website-schema">
-{
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "arXiv reader",
-    "description": "Daily astrophysics research from arXiv."
-}
 </script>
 
 </body>
