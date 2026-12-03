@@ -1,0 +1,834 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>arXiv reader | Daily Astrophysics</title>
+
+<meta name="description"
+      content="A daily newspaper-style reader for new astrophysics papers from arXiv.">
+
+<meta property="og:site_name" content="arXiv reader">
+<meta property="og:type" content="website">
+<meta property="og:title" content="arXiv reader | Daily Astrophysics">
+<meta property="og:description"
+      content="Your daily edition of astrophysics research from arXiv.">
+
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#00a86b">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --green: #00a86b;
+    --green-dark: #008957;
+    --green-light: #e9f7f0;
+    --ink: #20252a;
+    --muted: #72777c;
+    --line: #e5e8e7;
+    --background: #f4f6f5;
+    --white: #ffffff;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* MASTHEAD */
+
+.topbar {
+    background: var(--green);
+    color: white;
+    padding: 0 5%;
+}
+
+.topbar-inner {
+    max-width: 1500px;
+    margin: auto;
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 35px;
+    font-weight: bold;
+    letter-spacing: -1.5px;
+    color: white;
+    text-decoration: none;
+}
+
+.brand span {
+    font-weight: normal;
+}
+
+.top-nav {
+    display: flex;
+    gap: 25px;
+    align-items: center;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.top-nav a {
+    color: white;
+    text-decoration: none;
+}
+
+.top-nav a:hover {
+    text-decoration: underline;
+}
+
+/* EDITION HEADER */
+
+.edition {
+    background: white;
+    border-bottom: 1px solid var(--line);
+}
+
+.edition-inner {
+    max-width: 1500px;
+    margin: auto;
+    padding: 25px 5% 22px;
+}
+
+.breadcrumb {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    margin-bottom: 12px;
+}
+
+.edition-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 30px;
+    font-weight: normal;
+    margin: 0 0 8px;
+}
+
+.edition-description {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.edition-details {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+    padding-top: 13px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: #626a66;
+}
+
+.edition-details strong {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+/* CATEGORY CONTROLS */
+
+.controls {
+    max-width: 1500px;
+    margin: auto;
+    padding: 22px 5% 10px;
+}
+
+.control-heading {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--muted);
+    letter-spacing: 1.2px;
+    margin-bottom: 10px;
+}
+
+.category-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.category-buttons button {
+    background: white;
+    color: #424a46;
+    border: 1px solid #dce3df;
+    border-radius: 4px;
+    padding: 9px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.category-buttons button:hover {
+    border-color: var(--green);
+    color: var(--green-dark);
+}
+
+.category-buttons button.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+}
+
+.date-controls {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+input[type="date"] {
+    background: white;
+    border: 1px solid #dce3df;
+    border-radius: 4px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--ink);
+}
+
+#refresh {
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#refresh:hover {
+    background: var(--green-dark);
+}
+
+/* STATUS */
+
+.status-area {
+    max-width: 1500px;
+    margin: auto;
+    padding: 10px 5% 15px;
+}
+
+#status {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* PAPER GRID */
+
+.main-content {
+    max-width: 1500px;
+    margin: auto;
+    padding: 0 5% 50px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--green);
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+}
+
+.section-heading h2 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.section-heading span {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+#papers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+}
+
+.paper {
+    background: var(--white);
+    border: 1px solid #e8ece9;
+    border-top: 3px solid var(--green);
+    border-radius: 5px;
+    padding: 20px;
+    box-shadow: 0 2px 7px rgba(25, 45, 35, 0.045);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition: box-shadow 0.2s ease;
+}
+
+.paper:hover {
+    box-shadow: 0 5px 15px rgba(25, 45, 35, 0.09);
+}
+
+.paper h2 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+.paper h2 a {
+    color: #20252a;
+    text-decoration: none;
+}
+
+.paper h2 a:hover {
+    color: var(--green-dark);
+}
+
+.authors {
+    font-size: 12px;
+    line-height: 1.55;
+    color: #777f7a;
+    margin-bottom: 13px;
+}
+
+.abstract {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #424a46;
+    text-align: left;
+    flex-grow: 1;
+}
+
+.paper-meta {
+    font-size: 11px;
+    color: #8a918d;
+    border-top: 1px solid #edf0ee;
+    padding-top: 11px;
+    margin-top: 15px;
+}
+
+/* FOOTER */
+
+footer {
+    background: white;
+    border-top: 1px solid var(--line);
+    padding: 20px 5%;
+    text-align: center;
+    color: #858b87;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+footer strong {
+    color: var(--green-dark);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1050px) {
+    #papers {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .topbar-inner {
+        min-height: 65px;
+    }
+
+    .brand {
+        font-size: 28px;
+    }
+
+    .top-nav {
+        gap: 10px;
+        font-size: 10px;
+    }
+
+    .edition-title {
+        font-size: 25px;
+    }
+
+    #papers {
+        grid-template-columns: 1fr;
+    }
+
+    .edition-inner,
+    .controls,
+    .status-area,
+    .main-content {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .topbar {
+        padding: 0 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- PUBLICATION MASTHEAD -->
+
+<div class="topbar">
+    <div class="topbar-inner">
+
+        <a class="brand" href="#">
+            arXiv <span>reader</span>
+        </a>
+
+        <nav class="top-nav">
+            <a href="#papers">Latest papers</a>
+            <a href="https://arxiv.org/" target="_blank" rel="noopener">
+                arXiv
+            </a>
+        </nav>
+
+    </div>
+</div>
+
+<!-- EDITION INFORMATION -->
+
+<section class="edition">
+    <div class="edition-inner">
+
+        <div class="breadcrumb">
+            Home / Research / Astrophysics
+        </div>
+
+        <h1 class="edition-title" id="edition-title">
+            Daily Astrophysics
+        </h1>
+
+        <p class="edition-description" id="edition-description">
+            A daily reading edition of the latest astrophysics research
+            from the arXiv preprint repository.
+        </p>
+
+        <div class="edition-details">
+
+            <span>
+                <strong>Edition:</strong>
+                <span id="edition-date">Loading...</span>
+            </span>
+
+            <span>
+                <strong>Category:</strong>
+                <span id="edition-category">All Astrophysics</span>
+            </span>
+
+            <span>
+                <strong>Papers:</strong>
+                <span id="edition-count">—</span>
+            </span>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- FILTERS -->
+
+<section class="controls">
+
+    <div class="control-heading">BROWSE ASTROPHYSICS</div>
+
+    <div class="category-buttons" id="categories">
+
+        <button class="active" data-category="all">
+            All Astrophysics
+        </button>
+
+        <button data-category="astro-ph.CO">
+            Cosmology
+        </button>
+
+        <button data-category="astro-ph.EP">
+            Earth & Planetary
+        </button>
+
+        <button data-category="astro-ph.GA">
+            Galaxies
+        </button>
+
+        <button data-category="astro-ph.HE">
+            High Energy
+        </button>
+
+        <button data-category="astro-ph.IM">
+            Instrumentation
+        </button>
+
+        <button data-category="astro-ph.SR">
+            Solar & Stellar
+        </button>
+
+    </div>
+
+    <div class="date-controls">
+
+        <input type="date" id="date">
+
+        <button id="refresh">↻ Refresh edition</button>
+
+    </div>
+
+</section>
+
+<!-- STATUS -->
+
+<div class="status-area">
+    <div id="status">Loading papers...</div>
+</div>
+
+<!-- PAPERS -->
+
+<main class="main-content">
+
+    <div class="section-heading">
+        <h2 id="papers-heading">Latest papers</h2>
+        <span>arXiv submissions</span>
+    </div>
+
+    <div id="papers"></div>
+
+</main>
+
+<footer>
+    <strong>arXiv reader</strong> · An independent reading interface
+    for astrophysics research.<br>
+    Paper titles, authors and abstracts are sourced from
+    <a href="https://arxiv.org/" target="_blank" rel="noopener">
+        arXiv
+    </a>.
+</footer>
+
+<script>
+
+const categories = [
+    "astro-ph.CO",
+    "astro-ph.EP",
+    "astro-ph.GA",
+    "astro-ph.HE",
+    "astro-ph.IM",
+    "astro-ph.SR"
+];
+
+const categoryNames = {
+    "all": "All Astrophysics",
+    "astro-ph.CO": "Cosmology and Nongalactic Astrophysics",
+    "astro-ph.EP": "Earth and Planetary Astrophysics",
+    "astro-ph.GA": "Astrophysics of Galaxies",
+    "astro-ph.HE": "High Energy Astrophysical Phenomena",
+    "astro-ph.IM": "Instrumentation and Methods for Astrophysics",
+    "astro-ph.SR": "Solar and Stellar Astrophysics"
+};
+
+let selectedCategory = "all";
+
+const dateInput = document.getElementById("date");
+const paperContainer = document.getElementById("papers");
+const statusBox = document.getElementById("status");
+
+// Local calendar date
+function getLocalDate() {
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+// Format date for publication header
+function formatDate(date) {
+    return new Date(date + "T12:00:00").toLocaleDateString(
+        "en-GB",
+        {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        }
+    );
+}
+
+// Update the publication identity and metadata
+function updateHeader(date, count) {
+
+    const category = categoryNames[selectedCategory];
+
+    const formattedDate = formatDate(date);
+
+    document.getElementById("edition-date").textContent =
+        formattedDate;
+
+    document.getElementById("edition-category").textContent =
+        category;
+
+    document.getElementById("edition-count").textContent =
+        count;
+
+    document.getElementById("edition-title").textContent =
+        selectedCategory === "all"
+            ? "Daily Astrophysics"
+            : category;
+
+    document.getElementById("papers-heading").textContent =
+        selectedCategory === "all"
+            ? "Latest astrophysics papers"
+            : category;
+
+    document.title =
+        `${category} | ${formattedDate} | arXiv reader`;
+
+    document.querySelector('meta[name="description"]').content =
+        `${formattedDate}: ${count} matching papers in ${category}, ` +
+        `from the arXiv astrophysics archive.`;
+
+    document.querySelector('meta[property="og:title"]').content =
+        document.title;
+
+    document.querySelector('meta[property="og:description"]').content =
+        `${formattedDate}: ${count} papers in ${category}.`;
+
+    const schema = document.getElementById("website-schema");
+    if (schema) {
+        schema.textContent = JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": document.title,
+            "description": document.querySelector(
+                'meta[name="description"]'
+            ).content,
+            "dateModified": date
+        });
+    }
+}
+
+// Fetch arXiv
+async function loadPapers() {
+
+    const date = dateInput.value;
+
+    if (!date) {
+        statusBox.textContent = "Please select a date.";
+        return;
+    }
+
+    const compactDate = date.replaceAll("-", "");
+
+    const dateQuery =
+        `submittedDate:[${compactDate}0000 TO ${compactDate}2359]`;
+
+    let categoryQuery;
+
+    if (selectedCategory === "all") {
+        categoryQuery = "(" +
+            categories.map(c => `cat:${c}`).join(" OR ") +
+            ")";
+    } else {
+        categoryQuery = `cat:${selectedCategory}`;
+    }
+
+    const query = `${categoryQuery} AND ${dateQuery}`;
+
+    const params = new URLSearchParams({
+        search_query: query,
+        start: 0,
+        max_results: 300,
+        sortBy: "submittedDate",
+        sortOrder: "descending"
+    });
+
+    const apiURL =
+        `https://export.arxiv.org/api/query?${params.toString()}`;
+
+    const proxyURL =
+        `https://proxy.cors.dev/${apiURL}`;
+
+    paperContainer.innerHTML = "";
+    statusBox.textContent = "Fetching the edition from arXiv...";
+
+    document.getElementById("edition-count").textContent = "Loading...";
+
+    try {
+
+        const response = await fetch(proxyURL, {
+            credentials: "omit"
+        });
+
+        if (!response.ok) {
+            throw new Error(`Request failed: ${response.status}`);
+        }
+
+        const xmlText = await response.text();
+
+        const xml = new DOMParser().parseFromString(
+            xmlText, "application/xml"
+        );
+
+        if (xml.querySelector("parsererror")) {
+            throw new Error("Invalid XML response.");
+        }
+
+        const entries = [
+            ...xml.getElementsByTagName("entry")
+        ];
+
+        if (entries.length === 0) {
+
+            statusBox.textContent =
+                date === getLocalDate()
+                ? "Today's submissions are not available yet. Try refreshing after the arXiv announcement."
+                : "No papers found for this date and category.";
+
+            document.getElementById("edition-count").textContent = "0";
+            updateHeader(date, 0);
+
+            return;
+        }
+
+        entries.forEach(entry => {
+
+            const getText = tag =>
+                entry.getElementsByTagName(tag)[0]
+                    ?.textContent.trim() || "";
+
+            const title = getText("title")
+                .replace(/\s+/g, " ");
+
+            const abstract = getText("summary")
+                .replace(/\s+/g, " ");
+
+            const published = getText("published")
+                .slice(0, 10);
+
+            const id = getText("id")
+                .replace("http://arxiv.org/abs/", "")
+                .replace("https://arxiv.org/abs/", "");
+
+            const authors = [
+                ...entry.getElementsByTagName("author")
+            ].map(author =>
+                author.getElementsByTagName("name")[0]
+                    ?.textContent.trim()
+            ).filter(Boolean);
+
+            const paper = document.createElement("article");
+            paper.className = "paper";
+
+            const heading = document.createElement("h2");
+            const link = document.createElement("a");
+
+            link.href = `https://arxiv.org/abs/${id}`;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = title;
+
+            heading.appendChild(link);
+
+            const authorLine = document.createElement("div");
+            authorLine.className = "authors";
+            authorLine.textContent = authors.join(", ");
+
+            const abstractLine = document.createElement("div");
+            abstractLine.className = "abstract";
+            abstractLine.textContent = abstract;
+
+            const meta = document.createElement("div");
+            meta.className = "paper-meta";
+            meta.textContent = `arXiv:${id} | ${published}`;
+
+            paper.append(
+                heading,
+                authorLine,
+                abstractLine,
+                meta
+            );
+
+            paperContainer.appendChild(paper);
+        });
+
+        updateHeader(date, entries.length);
+
+        statusBox.textContent =
+            `${entries.length} papers retrieved successfully.`;
+
+    } catch (error) {
+
+        console.error(error);
+
+        statusBox.textContent =
+            "Unable to fetch papers. Check your connection or try again later.";
+
+        document.getElementById("edition-count").textContent = "—";
+    }
+}
+
+// Category selection
+document.querySelectorAll("#categories button")
+    .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            document.querySelectorAll("#categories button")
+                .forEach(b => b.classList.remove("active"));
+
+            button.classList.add("active");
+
+            selectedCategory = button.dataset.category;
+
+            loadPapers();
+        });
+    });
+
+// Date selection
+dateInput.addEventListener("change", loadPapers);
+
+// Refresh
+document.getElementById("refresh")
+    .addEventListener("click", loadPapers);
+
+// Initial date
+dateInput.value = getLocalDate();
+
+// Initial edition
+loadPapers();
+
+</script>
+
+<script type="application/ld+json" id="website-schema">
+{
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "arXiv reader",
+    "description": "Daily astrophysics research from arXiv."
+}
+</script>
+
+</body>
+</html>
